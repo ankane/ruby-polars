@@ -329,7 +329,7 @@ module Polars
     #
     # @param dtype [Object]
     #   Which type to interpret binary column into.
-    # @param endianness : ["big", "little"]
+    # @param endianness ["big", "little"]
     #   Which endianness to use when interpreting bytes, by default "little".
     #
     # @return [Expr]
@@ -408,7 +408,7 @@ module Polars
     # @return [Expr]
     #
     # @note
-    #   (1) A similar method exists for taking the last `n` bytes: :func:`tail`.
+    #   (1) A similar method exists for taking the last `n` bytes: `tail`.
     #   (2) If `n` is negative, it is interpreted as "until the nth byte from the end",
     #       e.g., ``head(-3)`` returns all but the last three bytes.
     #

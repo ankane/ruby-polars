@@ -3644,7 +3644,7 @@ module Polars
     #
     # @note
     #   This method performs numeric truncation. For truncating temporal
-    #   data (dates/datetimes), use :func:`Series.dt.truncate` instead.
+    #   data (dates/datetimes), use `Series.dt.truncate` instead.
     #
     # @example
     #   s = Polars::Series.new("a", [1.12345, 2.56789, 3.991234])

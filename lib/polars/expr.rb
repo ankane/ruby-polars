@@ -1289,7 +1289,7 @@ module Polars
     #
     # @note
     #   This method performs numeric truncation. For truncating temporal
-    #   data (dates/datetimes), use :func:`Expr.dt.truncate` instead.
+    #   data (dates/datetimes), use `Expr.dt.truncate` instead.
     #
     # @example
     #   df = Polars::DataFrame.new({"n" => [-9.9999, 0.12345, 1.0251, 8.8765]})
@@ -1536,7 +1536,7 @@ module Polars
     #
     # Non-null elements are always preferred over null elements, regardless of
     # the value of `reverse`. The output is not guaranteed to be in any
-    # particular order, call :func:`sort` after this function if you wish the
+    # particular order, call `sort` after this function if you wish the
     # output to be sorted.
     #
     # @param by [Object]
@@ -1681,7 +1681,7 @@ module Polars
     #
     # Non-null elements are always preferred over null elements, regardless of
     # the value of `reverse`. The output is not guaranteed to be in any
-    # particular order, call :func:`sort` after this function if you wish the
+    # particular order, call `sort` after this function if you wish the
     # output to be sorted.
     #
     # @param by [Object]

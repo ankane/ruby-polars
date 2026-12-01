@@ -146,7 +146,7 @@ module Polars
     # This is similar to `select` on `DataFrame`.
     #
     # The expressions must be length-preserving; they are evaluated against the
-    # fields of the struct, which are addressed with :func:`polars.field`.
+    # fields of the struct, which are addressed with `Polars.field`.
     #
     # @param exprs [Array]
     #   Field(s) to select, specified as positional arguments.
