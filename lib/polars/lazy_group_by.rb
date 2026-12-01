@@ -170,7 +170,7 @@ module Polars
     # @param schema [Object]
     #   Schema of the output function. This has to be known statically. If the
     #   given schema is incorrect, this is a bug in the caller's query and may
-    #   lead to errors. If set to None, polars assumes the schema is unchanged.
+    #   lead to errors. If set to nil, polars assumes the schema is unchanged.
     #
     # @return [LazyFrame]
     #

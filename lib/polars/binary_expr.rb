@@ -481,7 +481,7 @@ module Polars
     #
     # For example, index `0` would return the first byte of every binary value
     # and index `-1` would return the last byte of every binary value.
-    # If an index is out of bounds, it will return a `None`.
+    # If an index is out of bounds, it will return a `nil`.
     #
     # @param index [Object]
     #   Index to return per binary value

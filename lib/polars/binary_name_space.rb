@@ -34,7 +34,7 @@ module Polars
 
     # Return the byte offset of the first occurrence of a binary substring.
     #
-    # If the substring is not found, returns None.
+    # If the substring is not found, returns nil.
     #
     # @note
     #   This functionality is considered **experimental**. It may be removed or

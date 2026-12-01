@@ -299,7 +299,7 @@ module Polars
         RbDataFrame.new(data_series)
 
       else
-        msg = "`orient` must be one of {{'col', 'row', None}}, got #{orient.inspect}"
+        msg = "`orient` must be one of {{'col', 'row', nil}}, got #{orient.inspect}"
         raise ArgumentError, msg
       end
     end
