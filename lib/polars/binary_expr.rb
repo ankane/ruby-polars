@@ -45,6 +45,103 @@ module Polars
       Utils.wrap_expr(_rbexpr.binary_contains(literal))
     end
 
+    # Return the byte offset of the first occurrence of a binary substring.
+    #
+    # If the substring is not found, returns nil.
+    #
+    # @note
+    #   This functionality is considered **experimental**. It may be removed or
+    #   changed at any point without it being considered a breaking change.
+    #
+    # @param literal [Object]
+    #   The binary substring to look for.
+    #
+    # @return [Expr]
+    #
+    # @example
+    #   df = Polars::DataFrame.new({"txt" => ["hello", "héllo", "world", nil]})
+    #   df.with_columns(
+    #     str_find: Polars.col("txt").str.find("l", literal: true),
+    #     bin_find: Polars.col("txt").cast(Polars::Binary).bin.find("l".b)
+    #   )
+    #   # =>
+    #   # shape: (4, 3)
+    #   # ┌───────┬──────────┬──────────┐
+    #   # │ txt   ┆ str_find ┆ bin_find │
+    #   # │ ---   ┆ ---      ┆ ---      │
+    #   # │ str   ┆ u32      ┆ u32      │
+    #   # ╞═══════╪══════════╪══════════╡
+    #   # │ hello ┆ 2        ┆ 2        │
+    #   # │ héllo ┆ 2        ┆ 3        │
+    #   # │ world ┆ 3        ┆ 3        │
+    #   # │ null  ┆ null     ┆ null     │
+    #   # └───────┴──────────┴──────────┘
+    def find(literal)
+      literal_pyexpr = Utils.parse_into_expression(literal, str_as_lit: true)
+      Utils.wrap_expr(_rbexpr.bin_find(literal_pyexpr))
+    end
+
+    # Use the Aho-Corasick algorithm to find many matches.
+    #
+    # Returns the byte offset of the start of each match.
+    #
+    # @note
+    #   This functionality is considered **experimental**. It may be removed or
+    #   changed at any point without it being considered a breaking change.
+    #
+    # @param patterns [Object]
+    #   Binary patterns to search.
+    # @param ascii_case_insensitive [Boolean]
+    #   Enable ASCII-aware case-insensitive matching.
+    #   When this option is enabled, searching will be performed without respect
+    #   to case for ASCII letters (a-z and A-Z) only.
+    # @param overlapping [Boolean]
+    #   Whether matches may overlap.
+    # @param leftmost [Boolean]
+    #   Guarantees in case there are overlapping matches that the leftmost match
+    #   is used. In case there are multiple candidates for the leftmost match
+    #   the pattern which comes first in patterns is used. May not be used
+    #   together with overlapping = true.
+    #
+    # @return [Expr]
+    #
+    # @example
+    #   df = Polars::DataFrame.new({"values" => ["discontent".b, "rhapsody".b]})
+    #   patterns = ["winter".b, "disco".b, "onte".b, "discontent".b]
+    #   df.with_columns(
+    #     matches: Polars.col("values").bin.find_many(patterns),
+    #     matches_overlapping: Polars.col("values").bin.find_many(
+    #       patterns, overlapping: true
+    #     )
+    #   )
+    #   # =>
+    #   # shape: (2, 3)
+    #   # ┌───────────────┬───────────┬─────────────────────┐
+    #   # │ values        ┆ matches   ┆ matches_overlapping │
+    #   # │ ---           ┆ ---       ┆ ---                 │
+    #   # │ binary        ┆ list[u32] ┆ list[u32]           │
+    #   # ╞═══════════════╪═══════════╪═════════════════════╡
+    #   # │ b"discontent" ┆ [0]       ┆ [0, 4, 0]           │
+    #   # │ b"rhapsody"   ┆ []        ┆ []                  │
+    #   # └───────────────┴───────────┴─────────────────────┘
+    def find_many(
+      patterns,
+      ascii_case_insensitive: false,
+      overlapping: false,
+      leftmost: false
+    )
+      if overlapping && leftmost
+        msg = "can not match overlapping patterns when leftmost == true"
+        raise ArgumentError, msg
+      end
+      patterns_rbexpr = Utils.parse_into_expression(patterns, str_as_lit: false)
+      Utils.wrap_expr(
+        _rbexpr.bin_find_many(
+          patterns_rbexpr, ascii_case_insensitive, overlapping, leftmost
+        )
+      )
+    end
+
     # Check if string values end with a binary substring.
     #
     # @param suffix [String]
