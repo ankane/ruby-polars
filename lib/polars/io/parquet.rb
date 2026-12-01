@@ -248,6 +248,8 @@ module Polars
       _default_values: nil,
       _deletion_files: nil,
       _table_statistics: nil,
+      _table_statistics_tight: false,
+      _hive_partitions: nil,
       _row_count: nil,
       _source_sizes: nil,
       _resolve_heavy_sources: nil
@@ -317,6 +319,8 @@ module Polars
             default_values: _default_values,
             deletion_files: _deletion_files,
             table_statistics: _table_statistics,
+            table_statistics_tight: _table_statistics_tight,
+            hive_partitions: _hive_partitions,
             row_count: _row_count,
             source_sizes: _source_sizes,
             resolve_heavy_sources: _resolve_heavy_sources

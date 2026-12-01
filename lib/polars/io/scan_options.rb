@@ -3,9 +3,9 @@ module Polars
     # @private
     class ScanOptions
       attr_reader :row_index, :pre_slice, :cast_options, :extra_columns, :missing_columns,
-        :include_file_paths, :glob, :expand_paths, :hidden_file_prefix, :hive_partitioning, :hive_schema, :try_parse_hive_dates,
+        :include_file_paths, :glob, :expand_paths, :hidden_file_prefix, :hive_partitioning, :hive_schema, :try_parse_hive_dates, :hive_partitions,
         :rechunk, :cache, :storage_options, :credential_provider, :retries, :column_mapping,
-        :default_values, :deletion_files, :table_statistics, :row_count, :source_sizes, :resolve_heavy_sources
+        :default_values, :deletion_files, :table_statistics, :table_statistics_tight, :row_count, :source_sizes, :resolve_heavy_sources
 
       def initialize(
         row_index: nil,
@@ -20,6 +20,7 @@ module Polars
         hive_partitioning: nil,
         hive_schema: nil,
         try_parse_hive_dates: true,
+        hive_partitions: nil,
         rechunk: false,
         cache: true,
         storage_options: nil,
@@ -28,6 +29,7 @@ module Polars
         default_values: nil,
         deletion_files: nil,
         table_statistics: nil,
+        table_statistics_tight: nil,
         row_count: nil,
         source_sizes: nil,
         resolve_heavy_sources: nil
@@ -44,6 +46,7 @@ module Polars
         @hive_partitioning = hive_partitioning
         @hive_schema = hive_schema
         @try_parse_hive_dates = try_parse_hive_dates
+        @hive_partitions = hive_partitions
         @rechunk = rechunk
         @cache = cache
         @storage_options = storage_options
@@ -52,6 +55,7 @@ module Polars
         @default_values = default_values
         @deletion_files = deletion_files
         @table_statistics = table_statistics
+        @table_statistics_tight = table_statistics_tight
         @row_count = row_count
         @source_sizes = source_sizes
         @resolve_heavy_sources = resolve_heavy_sources
