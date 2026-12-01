@@ -2225,9 +2225,9 @@ module Polars
     # @note
     #   * The calling Series is automatically registered as a table in the SQLContext
     #     under the name "self". If you want access to the DataFrames, LazyFrames, and
-    #     other Series found in the current globals, use :meth:`pl.sql <polars.sql>`.
+    #     other Series found in the current globals, use `Polars.sql`.
     #   * More control over registration and execution behaviour is available by
-    #     using the :class:`SQLContext` object.
+    #     using the `SQLContext` object.
     #   * The SQL query executes in lazy mode before being collected and returned
     #     as a DataFrame.
     #   * It is recommended to name your Series for use with SQL, otherwise the default
@@ -3640,7 +3640,7 @@ module Polars
     #   For example, when rounding to 0 decimals 0.25, -0.25, 0.99, and -0.99 will
     #   all round to 0. When rounding to 1 decimal 1.9999 rounds to 1.9 and -1.9999
     #   rounds to -1.9. There is no tiebreak behaviour at midpoint values as there
-    #   is with :meth:`round` so 0.5 and -0.5 will also round to 0 when decimals=1.
+    #   is with `round` so 0.5 and -0.5 will also round to 0 when decimals=1.
     #
     # @note
     #   This method performs numeric truncation. For truncating temporal

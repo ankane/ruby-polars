@@ -12,7 +12,7 @@ module Polars
     # Convert the `Map` to a `List` of `Struct` entries.
     #
     # Each entry is a `Struct` with a `key` and a `value` field. Entry order is
-    # preserved. The inverse of :meth:`Expr.list.to_map`.
+    # preserved. The inverse of `Expr.list.to_map`.
     #
     # @return [Expr]
     #

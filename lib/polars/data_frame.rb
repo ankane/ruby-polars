@@ -2254,9 +2254,9 @@ module Polars
     # @note
     #   * The calling frame is automatically registered as a table in the SQL context
     #     under the name "self". If you want access to the DataFrames and LazyFrames
-    #     found in the current globals, use the top-level :meth:`pl.sql <polars.sql>`.
+    #     found in the current globals, use the top-level `Polars.sql`.
     #   * More control over registration and execution behaviour is available by
-    #     using the :class:`SQLContext` object.
+    #     using the `SQLContext` object.
     #   * The SQL query executes in lazy mode before being collected and returned
     #     as a DataFrame.
     #
@@ -2746,7 +2746,7 @@ module Polars
 
     # Apply eager functions to columns of a DataFrame.
     #
-    # Users should always prefer :meth:`with_columns` unless they are using
+    # Users should always prefer `with_columns` unless they are using
     # expressions that are only possible on `Series` and not on `Expr`. This is almost
     # never the case, except for a very select few functions that cannot know the
     # output datatype without looking at the data.

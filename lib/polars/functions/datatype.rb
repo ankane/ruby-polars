@@ -1,6 +1,6 @@
 module Polars
   module Functions
-    # Get a lazily evaluated :class:`DataType` of a column or expression.
+    # Get a lazily evaluated `DataType` of a column or expression.
     #
     # @note
     #   This functionality is considered **unstable**. It may be changed
