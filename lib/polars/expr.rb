@@ -8247,6 +8247,38 @@ module Polars
       wrap_expr(_rbexpr.log1p)
     end
 
+    # Compute `x * log(y)` to a given base, where `x` is this expression.
+    #
+    # The result is 0 where `x` is 0, unless `y` is NaN, so `0 * log(0)` is 0.
+    #
+    # @param y [Object]
+    #   The expression to take the logarithm of. Accepts expression input;
+    #   strings are parsed as column names.
+    # @param base [Float]
+    #   Given base, defaults to `e`
+    #
+    # @return [Expr]
+    #
+    # @example
+    #   df = Polars::DataFrame.new({"x" => [0, 1, 2, 3], "y" => [0, 2, 4, 8]})
+    #   df.select(Polars.col("x").x_log_y("y", base: 2))
+    #   # =>
+    #   # shape: (4, 1)
+    #   # ┌─────┐
+    #   # │ x   │
+    #   # │ --- │
+    #   # │ f64 │
+    #   # ╞═════╡
+    #   # │ 0.0 │
+    #   # │ 1.0 │
+    #   # │ 4.0 │
+    #   # │ 9.0 │
+    #   # └─────┘
+    def x_log_y(y, base: Math::E)
+      y_rbexpr = Utils.parse_into_expression(y)
+      wrap_expr(_rbexpr.x_log_y(y_rbexpr, base))
+    end
+
     # Computes the entropy.
     #
     # Uses the formula `-sum(pk * log(pk)` where `pk` are discrete probabilities.

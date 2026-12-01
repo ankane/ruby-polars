@@ -716,6 +716,33 @@ module Polars
       super
     end
 
+    # Compute `x * log(y)` to a given base, where `x` is this Series.
+    #
+    # The result is 0 where `x` is 0, unless `y` is NaN, so `0 * log(0)` is 0.
+    #
+    # @param y [Object]
+    #   The values to take the logarithm of.
+    # @param base [Float]
+    #   Given base, defaults to `e`
+    #
+    # @return [Series]
+    #
+    # @example
+    #   s = Polars::Series.new([0, 1, 2, 3])
+    #   s.x_log_y(Polars::Series.new([0, 2, 4, 8]), base: 2)
+    #   # =>
+    #   # shape: (4,)
+    #   # Series: '' [f64]
+    #   # [
+    #   #         0.0
+    #   #         1.0
+    #   #         4.0
+    #   #         9.0
+    #   # ]
+    def x_log_y(y, base: Math::E)
+      super
+    end
+
     # Compute the base 10 logarithm of the input array, element-wise.
     #
     # @return [Series]
