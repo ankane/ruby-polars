@@ -2243,6 +2243,11 @@ module Polars
     # @param table_name [String]
     #   Optionally provide an explicit name for the table that represents the
     #   calling frame (defaults to "self").
+    # @param params [Object]
+    #   The values of the query parameters. A sequence gives the values of the
+    #   positional parameters `?` (in order) or `$1`, `$2`, ...; a mapping gives
+    #   the values of the named parameters `$name` or `:name`. A parameter acts as
+    #   a literal of its value, so it can never inject SQL.
     #
     # @return [DataFrame]
     #
@@ -2299,11 +2304,11 @@ module Polars
     #   # │ 2   ┆ true      ┆ yy:yy ┆ 2010 ┆ 0.0  │
     #   # │ 3   ┆ false     ┆ xx:xx ┆ 2077 ┆ 0.0  │
     #   # └─────┴───────────┴───────┴──────┴──────┘
-    def sql(query, table_name: "self")
+    def sql(query, table_name: "self", params: nil)
       ctx = SQLContext.new(eager: true)
       name = table_name || "self"
       ctx.register(name, self)
-      ctx.execute(query)
+      ctx.execute(query, params: params)
     end
 
     # Return the `k` largest rows.

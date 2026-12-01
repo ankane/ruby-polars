@@ -31,6 +31,12 @@ module Polars
     #   If unset, the value of the init-time parameter "eager_execution" will be
     #   used. (Note that the query itself is always executed in lazy-mode; this
     #   parameter only impacts the type of the returned frame).
+    # @param params [Object]
+    #   The values of the query parameters. A sequence gives the values of the
+    #   positional parameters `?` (in order) or `$1`, `$2`, ...; a mapping gives
+    #   the values of the named parameters `$name` or `:name`. A parameter acts as
+    #   a literal of its value, so it can never inject SQL. Every parameter needs a
+    #   value, and every value must be used.
     #
     # @return [Object]
     #
@@ -93,8 +99,9 @@ module Polars
     #   # │ 1990   ┆ 232338648   ┆ 3       │
     #   # │ 1970   ┆ 134821952   ┆ 1       │
     #   # └────────┴─────────────┴─────────┘
-    def execute(query, eager: nil)
-      res = Utils.wrap_ldf(_ctxt.execute(query))
+    def execute(query, eager: nil, params: nil)
+      values = _query_params(params)
+      res = Utils.wrap_ldf(_ctxt.execute(query, values))
       eager || _eager_execution ? res.collect : res
     end
 
@@ -196,6 +203,30 @@ module Polars
     #   # => ["hello_world"]
     def tables
       _ctxt.get_tables.sort
+    end
+
+    private
+
+    def _query_params(params)
+      if params.nil?
+        return nil
+      end
+
+      if params.is_a?(Hash)
+        values = params
+      elsif params.is_a?(String)
+        msg = "`params` must be a sequence or a mapping, got #{params.class.name.inspect}"
+        raise TypeError, msg
+      else
+        values = params.to_a
+      end
+      (values.is_a?(Hash) ? values.values : values).each do |value|
+        if value.is_a?(Expr) || value.is_a?(Series) || value.is_a?(DataFrame) || value.is_a?(LazyFrame)
+          msg = "query parameter values must be scalars, got #{value.class.name.inspect}"
+          raise TypeError, msg
+        end
+      end
+      values
     end
   end
 end

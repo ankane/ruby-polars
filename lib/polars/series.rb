@@ -2217,6 +2217,8 @@ module Polars
     # @param table_name [String]
     #   Optionally provide an explicit name for the table that represents the
     #   calling frame (defaults to "self").
+    # @param params [Object]
+    #   The values of the query parameters; see `DataFrame#sql`.
     #
     # @return [DataFrame]
     #
@@ -2270,8 +2272,8 @@ module Polars
     #   # │ 2   ┆ 4   │
     #   # │ 3   ┆ 6   │
     #   # └─────┴─────┘
-    def sql(query, table_name: "self")
-      to_frame.sql(query, table_name: table_name)
+    def sql(query, table_name: "self", params: nil)
+      to_frame.sql(query, table_name: table_name, params: params)
     end
 
     # Sort this Series.
