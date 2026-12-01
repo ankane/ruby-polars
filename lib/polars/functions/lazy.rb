@@ -1406,6 +1406,84 @@ module Polars
       Utils.wrap_expr(Plr.arctan2(y._rbexpr, x._rbexpr))
     end
 
+    # Count the `unit` boundaries crossed from `start` to `end`.
+    #
+    # This counts how often the calendar or clock moves into a new `unit` on the way
+    # from `start` to `end`. For example, 2024-01-31 to 2024-02-01 is 1 month, while
+    # 2024-01-01 to 2024-01-31 is 0 months. The count is negative if `end` is before
+    # `start`.
+    #
+    # Weeks start on Monday. For time zone-aware datetimes, the boundaries are those
+    # of the wall-clock time in their time zone.
+    #
+    # @param start [Object]
+    #   Start values of type Date, Datetime or Time. Strings are parsed as column
+    #   names.
+    # @param stop [Object]
+    #   End values. A Date combined with a Datetime is taken as midnight, which is
+    #   midnight UTC for a time zone-aware Datetime, as in other operations.
+    # @param unit [Object]
+    #   The unit to count: one of 'year', 'quarter', 'month', 'week', 'day',
+    #   'hour', 'minute', 'second', 'millisecond', 'microsecond' or 'nanosecond'.
+    #   Time values only support units shorter than a day.
+    #
+    # @return [Expr]
+    #
+    # @example
+    #   df = Polars::DataFrame.new(
+    #     {
+    #       "start" => [Date.new(2024, 1, 31), Date.new(2024, 12, 31), Date.new(2024, 3, 10)],
+    #       "end" => [Date.new(2024, 2, 1), Date.new(2025, 1, 1), Date.new(2024, 3, 4)]
+    #     }
+    #   )
+    #   df.with_columns(
+    #     days: Polars.date_diff("start", "end", "day"),
+    #     months: Polars.date_diff("start", "end", "month"),
+    #     years: Polars.date_diff("start", "end", "year")
+    #   )
+    #   # =>
+    #   # shape: (3, 5)
+    #   # ┌────────────┬────────────┬──────┬────────┬───────┐
+    #   # │ start      ┆ end        ┆ days ┆ months ┆ years │
+    #   # │ ---        ┆ ---        ┆ ---  ┆ ---    ┆ ---   │
+    #   # │ date       ┆ date       ┆ i64  ┆ i64    ┆ i64   │
+    #   # ╞════════════╪════════════╪══════╪════════╪═══════╡
+    #   # │ 2024-01-31 ┆ 2024-02-01 ┆ 1    ┆ 1      ┆ 0     │
+    #   # │ 2024-12-31 ┆ 2025-01-01 ┆ 1    ┆ 1      ┆ 1     │
+    #   # │ 2024-03-10 ┆ 2024-03-04 ┆ -6   ┆ 0      ┆ 0     │
+    #   # └────────────┴────────────┴──────┴────────┴───────┘
+    #
+    # @example Only boundaries count, so 10:59 to 11:01 is one hour.
+    #   df = Polars::DataFrame.new(
+    #     {
+    #       "start" => [DateTime.new(2024, 1, 1, 10, 59), DateTime.new(2024, 1, 1, 10, 0)],
+    #       "end" => [DateTime.new(2024, 1, 1, 11, 1), DateTime.new(2024, 1, 1, 10, 59)]
+    #     }
+    #   )
+    #   df.with_columns(
+    #     hours: Polars.date_diff("start", "end", "hour"),
+    #     minutes: Polars.date_diff("start", "end", "minute")
+    #   )
+    #   # =>
+    #   # shape: (2, 4)
+    #   # ┌─────────────────────┬─────────────────────┬───────┬─────────┐
+    #   # │ start               ┆ end                 ┆ hours ┆ minutes │
+    #   # │ ---                 ┆ ---                 ┆ ---   ┆ ---     │
+    #   # │ datetime[μs]        ┆ datetime[μs]        ┆ i64   ┆ i64     │
+    #   # ╞═════════════════════╪═════════════════════╪═══════╪═════════╡
+    #   # │ 2024-01-01 10:59:00 ┆ 2024-01-01 11:01:00 ┆ 1     ┆ 2       │
+    #   # │ 2024-01-01 10:00:00 ┆ 2024-01-01 10:59:00 ┆ 0     ┆ 59      │
+    #   # └─────────────────────┴─────────────────────┴───────┴─────────┘
+    def date_diff(
+      start,
+      stop,
+      unit
+    )
+      start_rbexpr = Utils.parse_into_expression(start)
+      end_rbexpr = Utils.parse_into_expression(stop)
+      Utils.wrap_expr(plr.date_diff(start_rbexpr, end_rbexpr, unit))
+    end
+
     # Exclude certain columns from a wildcard/regex selection.
     #
     # @param columns [Object]
