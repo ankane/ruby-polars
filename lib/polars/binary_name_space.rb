@@ -32,6 +32,77 @@ module Polars
       super
     end
 
+    # Return the byte offset of the first occurrence of a binary substring.
+    #
+    # If the substring is not found, returns None.
+    #
+    # @note
+    #   This functionality is considered **experimental**. It may be removed or
+    #   changed at any point without it being considered a breaking change.
+    #
+    # @param literal [Object]
+    #   The binary substring to look for.
+    #
+    # @return [Series]
+    #
+    # @example
+    #   s = Polars::Series.new("colors", ["\x00\x00\x00".b, "\xff\xff\x00".b, "\x00\x00\xff".b])
+    #   s.bin.find("\xff".b)
+    #   # =>
+    #   # shape: (3,)
+    #   # Series: 'colors' [u32]
+    #   # [
+    #   #         null
+    #   #         0
+    #   #         2
+    #   # ]
+    def find(literal)
+      super
+    end
+
+    # Use the Aho-Corasick algorithm to find many matches.
+    #
+    # Returns the byte offset of the start of each match.
+    #
+    # @note
+    #   This functionality is considered **experimental**. It may be removed or
+    #   changed at any point without it being considered a breaking change.
+    #
+    # @param patterns [Object]
+    #   Binary patterns to search.
+    # @param ascii_case_insensitive [Boolean]
+    #   Enable ASCII-aware case-insensitive matching.
+    #   When this option is enabled, searching will be performed without respect
+    #   to case for ASCII letters (a-z and A-Z) only.
+    # @param overlapping [Boolean]
+    #   Whether matches may overlap.
+    # @param leftmost [Boolean]
+    #   Guarantees in case there are overlapping matches that the leftmost match
+    #   is used. In case there are multiple candidates for the leftmost match
+    #   the pattern which comes first in patterns is used. May not be used
+    #   together with overlapping = true.
+    #
+    # @return [Series]
+    #
+    # @example
+    #   s = Polars::Series.new("values", ["discontent".b, "rhapsody".b])
+    #   s.bin.find_many(["disco".b, "onte".b, "ody".b])
+    #   # =>
+    #   # shape: (2,)
+    #   # Series: 'values' [list[u32]]
+    #   # [
+    #   #         [0]
+    #   #         [5]
+    #   # ]
+    def find_many(
+      patterns,
+      ascii_case_insensitive: false,
+      overlapping: false,
+      leftmost: false
+    )
+      super
+    end
+
     # Check if string values end with a binary substring.
     #
     # @param suffix [String]
