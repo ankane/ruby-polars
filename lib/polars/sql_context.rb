@@ -5,11 +5,18 @@ module Polars
     attr_accessor :_ctxt, :_eager_execution
 
     # Initialize a new `SQLContext`.
-    def initialize(frames = nil, register_globals: false, eager: false, **named_frames)
+    def initialize(
+      frames = nil,
+      register_globals: false,
+      eager: false,
+      allow_file_reads: true,
+      allow_file_writes: true,
+      **named_frames
+    )
       Utils.issue_unstable_warning(
         "`SQLContext` is considered **unstable**, although it is close to being considered stable."
       )
-      self._ctxt = RbSQLContext.new
+      self._ctxt = RbSQLContext.new(allow_file_reads, allow_file_writes)
       self._eager_execution = eager
 
       frames = (frames || {}).to_h
