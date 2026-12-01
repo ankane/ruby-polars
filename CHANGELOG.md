@@ -3,6 +3,7 @@
 See the [upgrade guide](https://docs.pola.rs/releases/upgrade/2/)
 
 - Updated Polars to 0.56.0
+- Fixed garbage collection for `map_elements` method
 
 ## 0.27.1 (2026-08-12)
 

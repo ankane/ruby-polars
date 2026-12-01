@@ -14,8 +14,8 @@ gem "mysql2", require: false, platform: :ruby
 gem "trilogy", require: false, platform: :ruby
 gem "sqlite3", require: false
 gem "tzinfo", require: false
+gem "tzinfo-data", platform: :windows
 gem "nanoarrow", require: false
-gem "json", "< 3"
 
 if ENV["TEST_DELTA"]
   gem "deltalake-rb", ">= 0.1.4"
