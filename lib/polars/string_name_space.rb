@@ -1055,6 +1055,28 @@ module Polars
       super
     end
 
+    # Convert integer Unicode code points to strings of one character.
+    #
+    # The input must be an integer Series; the output is a string Series.
+    #
+    # @return [Series]
+    #
+    # @example
+    #   s = Polars::Series.new("code", [65, 233, 8364, nil])
+    #   s.str.from_code_point
+    #   # =>
+    #   # shape: (4,)
+    #   # Series: 'code' [str]
+    #   # [
+    #   #         "A"
+    #   #         "é"
+    #   #         "€"
+    #   #         null
+    #   # ]
+    def from_code_point
+      super
+    end
+
     # Create subslices of the string values of a Utf8 Series.
     #
     # @param offset [Integer]

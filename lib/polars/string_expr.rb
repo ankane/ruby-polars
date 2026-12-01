@@ -1422,6 +1422,31 @@ module Polars
       Utils.wrap_expr(_rbexpr.str_reverse)
     end
 
+    # Convert integer Unicode code points to strings of one character.
+    #
+    # The input must be an integer column; the output is a string column.
+    #
+    # @return [Expr]
+    #
+    # @example
+    #   df = Polars::DataFrame.new({"code" => [65, 233, 8364, nil]})
+    #   df.with_columns(Polars.col("code").str.from_code_point.alias("char"))
+    #   # =>
+    #   # shape: (4, 2)
+    #   # ┌──────┬──────┐
+    #   # │ code ┆ char │
+    #   # │ ---  ┆ ---  │
+    #   # │ i64  ┆ str  │
+    #   # ╞══════╪══════╡
+    #   # │ 65   ┆ A    │
+    #   # │ 233  ┆ é    │
+    #   # │ 8364 ┆ €    │
+    #   # │ null ┆ null │
+    #   # └──────┴──────┘
+    def from_code_point
+      Utils.wrap_expr(_rbexpr.str_from_code_point)
+    end
+
     # Create subslices of the string values of a Utf8 Series.
     #
     # @param offset [Integer]
