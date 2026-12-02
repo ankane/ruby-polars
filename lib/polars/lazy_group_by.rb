@@ -41,8 +41,7 @@ module Polars
     #   # └─────┘
     def having(*predicates)
       rbexprs = Utils.parse_into_list_of_expressions(*predicates)
-      @lgb = @lgb.having(rbexprs)
-      self
+      LazyGroupBy.new(@lgb.having(rbexprs))
     end
 
     # Compute aggregations for each group of a group by operation.
