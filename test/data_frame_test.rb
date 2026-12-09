@@ -61,6 +61,14 @@ class DataFrameTest < Minitest::Test
     assert_equal df.dtypes, [Polars::Float32, Polars::Int8]
   end
 
+  def test_new_array_arrays_warning
+    expected = Polars::DataFrame.new({"c1" => [1, 2, 3], "c2" => ["a", "b", "c"]})
+    assert_output(nil, /\Atest\/data_frame_test\.rb:\d{1,4}: warning: Row orientation inferred during DataFrame construction\./) do
+      df = Polars::DataFrame.new([[1, "a"], [2, "b"], [3, "c"]], schema: {"c1" => Polars::Int64, "c2" => Polars::String})
+      assert_frame expected, df
+    end
+  end
+
   def test_new_array_schema
     df = Polars::DataFrame.new([{"a" => DateTime.new(2022, 1, 1)}], schema: {"a" => Polars::Datetime})
     assert_kind_of Polars::Datetime, df["a"].dtype
