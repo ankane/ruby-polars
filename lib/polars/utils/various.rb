@@ -94,12 +94,25 @@ module Polars
       end
     end
 
-    def self.issue_warning(msg)
-      warn msg
+    def self.find_stacklevel
+      n = 0
+      caller.each do |frame|
+        # TODO improve
+        if frame.include?("lib/polars/")
+          n += 1
+        else
+          break
+        end
+      end
+      n
+    end
+
+    def self.issue_warning(msg, category = nil)
+      warn msg, category: category, uplevel: find_stacklevel
     end
 
     def self._polars_warn(msg)
-      warn msg
+      warn msg, uplevel: find_stacklevel
     end
 
     def self.extend_bool(value, n_match, value_name, match_name)

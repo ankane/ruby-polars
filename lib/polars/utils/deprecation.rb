@@ -1,7 +1,7 @@
 module Polars
   module Utils
     def self.issue_deprecation_warning(message)
-      warn message
+      issue_warning(message, :deprecated)
     end
 
     def self.deprecated(message)

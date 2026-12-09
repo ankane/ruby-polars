@@ -13,7 +13,7 @@ module Polars
         " It may be changed at any point without it being considered a breaking change."
       )
 
-      warn message
+      issue_warning(message, :experimental)
     end
   end
 end
