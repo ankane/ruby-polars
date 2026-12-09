@@ -94,6 +94,10 @@ module Polars
       end
     end
 
+    def self.issue_warning(msg)
+      warn msg
+    end
+
     def self._polars_warn(msg)
       warn msg
     end
