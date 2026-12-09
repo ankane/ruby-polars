@@ -98,7 +98,6 @@ module Polars
       pkg_dir = File.expand_path("..", __dir__)
       n = 0
       caller.each do |frame|
-        # TODO improve
         if frame.start_with?(pkg_dir)
           n += 1
         else
