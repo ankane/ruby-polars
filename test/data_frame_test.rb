@@ -31,14 +31,22 @@ class DataFrameTest < Minitest::Test
   end
 
   def test_new_array_arrays
+    df = Polars::DataFrame.new([[1, 2], ["a", "b"]])
+    expected = Polars::DataFrame.new({"column_0" => [1, 2], "column_1" => ["a", "b"]})
+    assert_frame expected, df
+  end
+
+  def test_new_array_arrays_rows
+    df = Polars::DataFrame.new([[1, "a"], [2, "b"]], orient: "row")
+    expected = Polars::DataFrame.new({"column_0" => [1, 2], "column_1" => ["a", "b"]})
+    assert_frame expected, df
+  end
+
+  def test_new_array_arrays_error
     error = assert_raises(TypeError) do
       Polars::DataFrame.new([[1, "a"], [2, "b"]])
     end
     assert_match "unexpected value while building Series of type Int64; found value of type String", error.message
-
-    df = Polars::DataFrame.new([[1, "a"], [2, "b"]], orient: "row")
-    expected = Polars::DataFrame.new({"column_0" => [1, 2], "column_1" => ["a", "b"]})
-    assert_frame expected, df
   end
 
   def test_new_array_arrays_schema
