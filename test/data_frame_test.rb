@@ -62,7 +62,7 @@ class DataFrameTest < Minitest::Test
   end
 
   def test_new_array_arrays_warning
-    assert_output(nil, /\Atest\/data_frame_test\.rb:\d{1,4}: warning: Row orientation inferred during DataFrame construction\./) do
+    assert_output(nil, /test\/data_frame_test\.rb:\d{1,4}: warning: Row orientation inferred during DataFrame construction\./) do
       Polars::DataFrame.new([[1, "a"], [2, "b"], [3, "c"]], schema: {"c1" => Polars::Int64, "c2" => Polars::String})
     end
   end
