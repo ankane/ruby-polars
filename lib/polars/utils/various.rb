@@ -95,10 +95,11 @@ module Polars
     end
 
     def self.find_stacklevel
+      pkg_dir = File.expand_path("..", __dir__)
       n = 0
       caller.each do |frame|
         # TODO improve
-        if frame.include?("lib/polars/")
+        if frame.start_with?(pkg_dir)
           n += 1
         else
           break
