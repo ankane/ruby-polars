@@ -111,8 +111,8 @@ module Polars
       warn msg, category: category, uplevel: find_stacklevel
     end
 
-    def self._polars_warn(msg)
-      warn msg, uplevel: find_stacklevel
+    def self._polars_warn(msg, category = nil)
+      warn msg, category: category, uplevel: find_stacklevel
     end
 
     def self.extend_bool(value, n_match, value_name, match_name)
