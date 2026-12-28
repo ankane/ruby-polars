@@ -1467,9 +1467,9 @@ dependencies = [
 
 [[package]]
 name = "magnus"
-version = "0.9.4"
+version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c5f2dd2017d172e2fde9969a35f10f1374a4dd79b37a17f1847f83201883de7"
+checksum = "f5cb4c6226d714965aed0d021568f881258209b3002ee86a4ef362aebb0518e0"
 dependencies = [
  "chrono",
  "magnus-macros",
