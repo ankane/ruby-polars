@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     name: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: |
           cargo install --locked --git https://github.com/ankane/cargo-3pl
           git clone https://github.com/ankane/3pl-source.git
@@ -37,7 +37,7 @@ jobs:
           ruby-version: 3.4
       - run: gem install rb_sys
       - run: rb-sys-dock --ruby-versions 4.0,3.4,3.3 --platform ${{ matrix.platform }} --build --mount-toolchains
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: cross-gem-${{ matrix.platform }}
           path: pkg/*.gem
