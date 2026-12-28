@@ -1,5 +1,6 @@
 ## 0.27.2 (unreleased)
 
+- Updated Magnus for Ruby 4.1 on Windows
 - Fixed garbage collection for `map_elements` method
 
 ## 0.27.1 (2026-08-12)
