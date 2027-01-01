@@ -7,7 +7,6 @@ use polars::prelude::CloudScheme;
 use crate::conversion::Wrap;
 use crate::file::{EitherRustRubyFile, get_either_file};
 use crate::io::cloud_options::OptRbCloudOptions;
-use crate::ruby::gvl::GvlExt;
 use crate::ruby::utils::TryIntoValue;
 use crate::{RbPolarsErr, RbResult};
 
@@ -52,14 +51,14 @@ pub fn read_parquet_metadata(
                 use polars::prelude::ParquetObjectStore;
                 use polars_error::PolarsResult;
 
-                rb.detach(|| {
+                rb.call_without_gvl(|| {
                     polars_core::runtime::ASYNC.block_on(async {
                         let mut reader =
                             ParquetObjectStore::from_uri(p, cloud_options.as_ref(), None).await?;
                         let result = reader.get_metadata().await?;
                         PolarsResult::Ok((**result).clone())
                     })
-                })
+                })?
                 .map_err(RbPolarsErr::from)?
             } else {
                 let file =

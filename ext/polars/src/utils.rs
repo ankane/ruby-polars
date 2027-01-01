@@ -7,7 +7,6 @@ use polars_error::PolarsResult;
 use polars_error::abort::{QueryAborted, catch_polars_abort};
 
 use crate::ruby::exceptions::RbKeyboardInterrupt;
-use crate::ruby::gvl::GvlExt;
 use crate::timeout::{cancel_polars_timeout, schedule_polars_timeout};
 use crate::{RbDataFrame, RbErr, RbPolarsErr, RbResult, RbSeries};
 
@@ -114,7 +113,7 @@ impl EnterPolarsExt for &Ruby {
         E: Send + Into<RbPolarsErr>,
     {
         let timeout = schedule_polars_timeout();
-        let ret = self.detach(|| catch_polars_abort(AssertUnwindSafe(f)));
+        let ret = self.call_without_gvl(|| catch_polars_abort(AssertUnwindSafe(f)))?;
         cancel_polars_timeout(timeout);
         match ret {
             Ok(Ok(ret)) => Ok(ret),

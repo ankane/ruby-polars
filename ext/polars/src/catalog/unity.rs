@@ -11,7 +11,6 @@ use polars_io::catalog::unity::models::{
 use polars_io::catalog::unity::schema::parse_type_json_str;
 
 use crate::rb_modules::polars;
-use crate::ruby::gvl::GvlExt;
 use crate::ruby::utils::TryIntoValue;
 use crate::utils::EnterPolarsExt;
 use crate::utils::to_rb_err;
@@ -189,13 +188,13 @@ impl RbCatalogClient {
         storage_root: Option<String>,
     ) -> RbResult<Value> {
         let catalog_info = rb
-            .detach(|| {
+            .call_without_gvl(|| {
                 ASYNC.block_in_place_on(self_.client().create_catalog(
                     &catalog_name,
                     comment.as_deref(),
                     storage_root.as_deref(),
                 ))
-            })
+            })?
             .map_err(to_rb_err)?;
 
         catalog_info_to_rbobject(rb, catalog_info)
@@ -207,8 +206,10 @@ impl RbCatalogClient {
         catalog_name: String,
         force: bool,
     ) -> RbResult<()> {
-        rb.detach(|| ASYNC.block_in_place_on(self_.client().delete_catalog(&catalog_name, force)))
-            .map_err(to_rb_err)
+        rb.call_without_gvl(|| {
+            ASYNC.block_in_place_on(self_.client().delete_catalog(&catalog_name, force))
+        })?
+        .map_err(to_rb_err)
     }
 
     pub fn create_namespace(
@@ -220,14 +221,14 @@ impl RbCatalogClient {
         storage_root: Option<String>,
     ) -> RbResult<Value> {
         let namespace_info = rb
-            .detach(|| {
+            .call_without_gvl(|| {
                 ASYNC.block_in_place_on(self_.client().create_namespace(
                     &catalog_name,
                     &namespace,
                     comment.as_deref(),
                     storage_root.as_deref(),
                 ))
-            })
+            })?
             .map_err(to_rb_err)?;
 
         namespace_info_to_rbobject(rb, namespace_info)
@@ -240,13 +241,13 @@ impl RbCatalogClient {
         namespace: String,
         force: bool,
     ) -> RbResult<()> {
-        rb.detach(|| {
+        rb.call_without_gvl(|| {
             ASYNC.block_in_place_on(self_.client().delete_namespace(
                 &catalog_name,
                 &namespace,
                 force,
             ))
-        })
+        })?
         .map_err(to_rb_err)
     }
 
@@ -264,7 +265,7 @@ impl RbCatalogClient {
         properties: Vec<(String, String)>,
     ) -> RbResult<Value> {
         let table_info = rb
-            .detach(|| {
+            .call_without_gvl(|| {
                 ASYNC.block_in_place_on(
                     self_.client().create_table(
                         &catalog_name,
@@ -284,7 +285,7 @@ impl RbCatalogClient {
                         &mut properties.iter().map(|(a, b)| (a.as_str(), b.as_str())),
                     ),
                 )
-            })
+            })?
             .map_err(to_rb_err)?;
 
         table_info_to_rbobject(rb, table_info)
@@ -297,13 +298,13 @@ impl RbCatalogClient {
         namespace: String,
         table_name: String,
     ) -> RbResult<()> {
-        rb.detach(|| {
+        rb.call_without_gvl(|| {
             ASYNC.block_in_place_on(self_.client().delete_table(
                 &catalog_name,
                 &namespace,
                 &table_name,
             ))
-        })
+        })?
         .map_err(to_rb_err)
     }
 
