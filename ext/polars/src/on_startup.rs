@@ -110,7 +110,7 @@ pub unsafe fn register_startup_deps(catch_keyboard_interrupt: bool) {
             from_rb: FromRubyConvertRegistry {
                 file_provider_result: Arc::new(|_rb_f| Ruby::attach2(|_rb| todo!())),
                 series: Arc::new(|rb_f| {
-                    Ruby::attach(|rb| {
+                    Ruby::attach2(|rb| {
                         Ok(Box::new(
                             <&RbSeries>::try_convert(rb.get_inner(rb_f))?
                                 .clone()
@@ -120,7 +120,7 @@ pub unsafe fn register_startup_deps(catch_keyboard_interrupt: bool) {
                     })
                 }),
                 df: Arc::new(|rb_f| {
-                    Ruby::attach(|rb| {
+                    Ruby::attach2(|rb| {
                         Ok(Box::new(
                             <&RbDataFrame>::try_convert(rb.get_inner(rb_f))?
                                 .clone()
@@ -130,7 +130,7 @@ pub unsafe fn register_startup_deps(catch_keyboard_interrupt: bool) {
                     })
                 }),
                 dsl_plan: Arc::new(|rb_f| {
-                    Ruby::attach(|rb| {
+                    Ruby::attach2(|rb| {
                         Ok(Box::new(
                             <&RbLazyFrame>::try_convert(rb.get_inner(rb_f))?
                                 .clone()
@@ -141,7 +141,7 @@ pub unsafe fn register_startup_deps(catch_keyboard_interrupt: bool) {
                     })
                 }),
                 schema: Arc::new(|rb_f| {
-                    Ruby::attach(|rb| {
+                    Ruby::attach2(|rb| {
                         Ok(Box::new(
                             Wrap::<polars_core::schema::Schema>::try_convert(rb.get_inner(rb_f))?.0,
                         ) as _)
