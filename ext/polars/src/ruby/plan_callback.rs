@@ -170,7 +170,7 @@ impl<Args: PlanCallbackArgs + Send + 'static, Out: PlanCallbackOut + Send + 'sta
 {
     fn new_ruby(rbfn: RubyFunction) -> Self {
         let f = move |args: Args, lambda: Opaque<Value>| {
-            Ruby::attach(|rb| {
+            Ruby::attach2(|rb| {
                 let out = Out::from_rbany(
                     rb.get_inner(lambda)
                         .funcall("call", (args.into_rbany(rb).map_err(to_pl_err)?,))
