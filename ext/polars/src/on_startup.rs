@@ -37,11 +37,11 @@ fn ruby_function_caller_series(
         return run_in_ruby_thread(move || ruby_function_caller_series(&s2, output_dtype, lambda));
     }
 
-    Ruby::attach(|rb| call_lambda_with_series(rb, s, output_dtype, lambda))
+    Ruby::attach2(|rb| call_lambda_with_series(rb, s, output_dtype, lambda))
 }
 
 fn ruby_function_caller_df(df: DataFrame, lambda: Opaque<Value>) -> PolarsResult<DataFrame> {
-    Ruby::attach(|rb| {
+    Ruby::attach2(|rb| {
         let lambda = rb.get_inner(lambda);
 
         let rbpolars = pl_utils(rb);
@@ -69,7 +69,7 @@ fn ruby_function_caller_df(df: DataFrame, lambda: Opaque<Value>) -> PolarsResult
 }
 
 fn warning_function(msg: &str, _warning: PolarsWarning) {
-    Ruby::attach(|rb| {
+    Ruby::attach2(|rb| {
         if let Err(e) = pl_utils(rb).funcall::<_, _, Value>("_polars_warn", (msg.to_string(),)) {
             eprintln!("{e}")
         }
@@ -86,7 +86,7 @@ pub unsafe fn register_startup_deps(catch_keyboard_interrupt: bool) {
         });
 
         let object_converter = Arc::new(|av: AnyValue| {
-            let object = Ruby::attach(|rb| ObjectValue {
+            let object = Ruby::attach2(|rb| ObjectValue {
                 inner: Wrap(av).try_into_value_with(rb).unwrap().into(),
             });
             Box::new(object) as Box<dyn Any>
