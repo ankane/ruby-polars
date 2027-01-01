@@ -6,7 +6,6 @@ use polars::prelude::*;
 use crate::any_value::rb_object_to_any_value;
 use crate::conversion::Wrap;
 use crate::prelude::ObjectValue;
-use crate::ruby::gvl::GvlExt;
 use crate::{RbResult, RbSeries, RbTypeError, RbValueError};
 
 pub fn series_from_objects(_rb: &Ruby, name: PlSmallStr, objects: RArray) -> Series {
@@ -141,7 +140,7 @@ impl RbSeries {
 
         // Fall back to Object type for non-strict construction.
         if !strict && result.is_err() {
-            return Ruby::attach(|rb| Self::new_object(rb, name, values, strict));
+            return Self::new_object(&Ruby::get_with(values), name, values, strict);
         }
 
         result
