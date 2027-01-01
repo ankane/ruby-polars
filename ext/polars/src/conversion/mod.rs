@@ -621,7 +621,7 @@ impl Debug for ObjectValue {
 
 impl Hash for ObjectValue {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        let h = Ruby::attach(|rb| {
+        let h = Ruby::attach2(|rb| {
             rb.get_inner(self.inner)
                 .funcall::<_, _, isize>("hash", ())
                 .expect("should be hashable")
@@ -634,7 +634,7 @@ impl Eq for ObjectValue {}
 
 impl PartialEq for ObjectValue {
     fn eq(&self, other: &Self) -> bool {
-        Ruby::attach(|ruby| {
+        Ruby::attach2(|ruby| {
             ruby.get_inner(self.inner)
                 .eql(ruby.get_inner(other.inner))
                 .unwrap_or(false)
@@ -698,7 +698,7 @@ impl IntoValue for ObjectValue {
 
 impl Default for ObjectValue {
     fn default() -> Self {
-        Ruby::attach(|rb| ObjectValue {
+        Ruby::attach2(|rb| ObjectValue {
             inner: rb.qnil().as_value().into(),
         })
     }
