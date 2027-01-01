@@ -5,7 +5,6 @@ use polars_core::utils::flatten::flatten_series;
 
 use crate::prelude::*;
 use crate::ruby::exceptions::{RbIndexError, RbRuntimeError, RbValueError};
-use crate::ruby::gvl::GvlExt;
 use crate::ruby::plan_callback::PlanCallbackExt;
 use crate::ruby::ruby_function::RubyObject;
 use crate::ruby::utils::TryIntoValue;
@@ -357,12 +356,12 @@ impl RbSeries {
         rb.enter_polars_series(|| self_.series.read().cast_with_options(&dtype.0, options))
     }
 
-    pub fn get_chunks(&self) -> RbResult<RArray> {
-        Ruby::attach(|rb| {
-            rb.ary_try_from_iter(flatten_series(&self.series.read()).into_iter().map(|s| {
+    pub fn get_chunks(rb: &Ruby, self_: &Self) -> RbResult<RArray> {
+        rb.ary_try_from_iter(
+            flatten_series(&self_.series.read()).into_iter().map(|s| {
                 rb_modules::pl_utils(rb).funcall::<_, _, Value>("wrap_s", (Self::new(s),))
-            }))
-        })
+            }),
+        )
     }
 
     pub fn is_sorted(
