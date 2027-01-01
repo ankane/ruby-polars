@@ -1,6 +1,7 @@
 use arrow::ffi::export_iterator;
 use magnus::{
-    IntoValue, RArray, RHash, Ruby, TryConvert, Value, r_hash::ForEach, value::ReprValue,
+    IntoValue, RArray, RHash, Ruby, TryConvert, Value, r_hash::ForEach, value::Opaque,
+    value::ReprValue,
 };
 use parking_lot::Mutex;
 use polars::frame::PivotColumnNaming;
@@ -203,12 +204,14 @@ impl RbLazyFrame {
             .with_missing_columns_policy(missing_columns.map(|x| x.0));
 
         if let Some(lambda) = with_schema_modify {
+            let lambda2 = Opaque::from(lambda);
             let f = |schema: Schema| {
                 let iter = schema.iter_names().map(|s| s.as_str());
-                Ruby::attach(|rb| {
+                Ruby::attach2(|rb| {
                     let names = rb.ary_from_iter(iter);
 
-                    let out = lambda
+                    let out = rb
+                        .get_inner(lambda2)
                         .funcall("call", (names,))
                         .expect("ruby function failed");
                     let new_names = Vec::<String>::try_convert(out)
