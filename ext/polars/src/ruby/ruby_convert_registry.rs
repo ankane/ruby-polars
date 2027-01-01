@@ -2,11 +2,11 @@ use std::any::Any;
 use std::ops::Deref;
 use std::sync::{Arc, LazyLock, RwLock};
 
-use magnus::{Value, value::Opaque};
+use magnus::{Value, error::OpaqueError, value::Opaque};
 
 use crate::RbResult;
 
-pub type FromRuby = Arc<dyn Fn(Opaque<Value>) -> RbResult<Box<dyn Any>> + Send + Sync>;
+pub type FromRuby = Arc<dyn Fn(Opaque<Value>) -> Result<Box<dyn Any>, OpaqueError> + Send + Sync>;
 pub type ToRuby = Arc<dyn for<'a> Fn(&'a dyn Any) -> RbResult<Value> + Send + Sync>;
 
 #[derive(Clone)]

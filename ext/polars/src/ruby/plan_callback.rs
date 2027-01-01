@@ -19,7 +19,9 @@ mod _ruby {
     use std::sync::Arc;
 
     use crate::RbResult;
-    use magnus::{IntoValue, RArray, Ruby, TryConvert, Value, value::ReprValue};
+    use magnus::{
+        IntoValue, RArray, Ruby, TryConvert, Value, error::OpaqueError, value::ReprValue,
+    };
     use polars_utils::pl_str::PlSmallStr;
 
     macro_rules! impl_rbcb_type {
@@ -69,10 +71,10 @@ mod _ruby {
             }
 
             impl super::PlanCallbackOut for $type {
-                fn from_rbany(rbany: Value, _rb: &Ruby) -> RbResult<Self> {
+                fn from_rbany(rbany: Value, rb: &Ruby) -> RbResult<Self> {
                     let registry = crate::ruby::ruby_convert_registry::get_ruby_convert_registry();
                     // TODO remove into
-                    let obj = (registry.from_rb.$from)(rbany.into())?;
+                    let obj = (registry.from_rb.$from)(rbany.into()).map_err(|e| OpaqueError::into_error_with(e, rb))?;
                     let obj = obj.downcast().unwrap();
                     Ok(*obj)
                 }
