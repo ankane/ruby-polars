@@ -82,7 +82,7 @@ impl AnonymousColumnsUdf for RubyUdfExpression {
 
     fn deep_clone(self: Arc<Self>) -> Arc<dyn AnonymousColumnsUdf> {
         Arc::new(Self {
-            ruby_function: Ruby::attach(|rb| {
+            ruby_function: Ruby::attach2(|rb| {
                 // TODO fix
                 ArcValue::new(
                     rb.get_inner(*self.ruby_function.0)
