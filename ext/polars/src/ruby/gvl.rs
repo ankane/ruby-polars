@@ -9,6 +9,11 @@ pub trait GvlExt {
     fn attach<T, F>(func: F) -> T
     where
         F: FnOnce(&Ruby) -> T;
+
+    fn attach2<T, F>(func: F) -> T
+    where
+        F: Send + FnOnce(&Ruby) -> T,
+        T: Send;
 }
 
 impl GvlExt for Ruby {
@@ -35,6 +40,14 @@ impl GvlExt for Ruby {
             }
             Err(RubyUnavailableError::NonRubyThread) => panic!("Non-Ruby thread"),
         }
+    }
+
+    fn attach2<T, F>(func: F) -> T
+    where
+        F: Send + FnOnce(&Ruby) -> T,
+        T: Send,
+    {
+        magnus::gvl::call_with_gvl(func).unwrap()
     }
 }
 

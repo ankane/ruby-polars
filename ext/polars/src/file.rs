@@ -61,7 +61,7 @@ impl RbFileLikeObject {
     }
 
     pub(crate) fn to_buffer(&self) -> Buffer<u8> {
-        Ruby::attach(|rb| {
+        Ruby::attach2(|rb| {
             let bytes = rb
                 .get_inner(self.inner)
                 .funcall::<_, _, RString>("read", ())
@@ -109,9 +109,10 @@ impl RbFileLikeObject {
                 return run_in_ruby_thread(move || self2.flush());
             }
 
-            Ruby::attach(|rb| {
+            Ruby::attach2(|rb| {
                 rb.get_inner(self.inner)
                     .funcall::<_, _, Value>("flush", ())
+                    .map(|_| ())
                     .map_err(rberr_to_io_err)
             })?;
         }
@@ -122,12 +123,12 @@ impl RbFileLikeObject {
 
 /// Extracts a string repr from, and returns an IO error to send back to rust.
 fn rberr_to_io_err(e: RbErr) -> io::Error {
-    Ruby::attach(|_rb| io::Error::other(e.to_string()))
+    io::Error::other(e.to_string())
 }
 
 impl Read for RbFileLikeObject {
     fn read(&mut self, mut buf: &mut [u8]) -> Result<usize, io::Error> {
-        Ruby::attach(|rb| {
+        Ruby::attach2(|rb| {
             let bytes = rb
                 .get_inner(self.inner)
                 .funcall::<_, _, RString>("read", (buf.len(),))
@@ -150,7 +151,7 @@ impl Write for RbFileLikeObject {
 
         let expects_str = self.expects_str;
 
-        Ruby::attach(|rb| {
+        Ruby::attach2(|rb| {
             if expects_str {
                 todo!();
             }
@@ -173,7 +174,7 @@ impl Write for RbFileLikeObject {
 
 impl Seek for RbFileLikeObject {
     fn seek(&mut self, pos: SeekFrom) -> Result<u64, io::Error> {
-        Ruby::attach(|rb| {
+        Ruby::attach2(|rb| {
             let (whence, offset) = match pos {
                 SeekFrom::Start(i) => (0, i as i64),
                 SeekFrom::Current(i) => (1, i),
