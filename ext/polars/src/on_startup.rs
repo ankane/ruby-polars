@@ -108,7 +108,7 @@ pub unsafe fn register_startup_deps(catch_keyboard_interrupt: bool) {
 
         crate::ruby::ruby_convert_registry::register_converters(RubyConvertRegistry {
             from_rb: FromRubyConvertRegistry {
-                file_provider_result: Arc::new(|_rb_f| Ruby::attach(|_rb| todo!())),
+                file_provider_result: Arc::new(|_rb_f| Ruby::attach2(|_rb| todo!())),
                 series: Arc::new(|rb_f| {
                     Ruby::attach(|rb| {
                         Ok(Box::new(
