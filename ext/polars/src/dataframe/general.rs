@@ -362,7 +362,7 @@ impl RbDataFrame {
             }?;
 
             let function = move |df: DataFrame| {
-                Ruby::attach(|rb| {
+                Ruby::attach2(|rb| {
                     let lambda = rb.get_inner(lambda);
 
                     let rbpolars = pl_utils(rb);

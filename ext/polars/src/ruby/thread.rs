@@ -28,7 +28,7 @@ pub(crate) fn start_background_ruby_thread(rb: &Ruby) {
                             sender2.send(f()).unwrap();
                         }
                         Err(RecvTimeoutError::Timeout) => {
-                            Ruby::attach(|rb3| rb3.thread_schedule());
+                            Ruby::attach2(|rb3| rb3.thread_schedule());
                         }
                         Err(RecvTimeoutError::Disconnected) => {
                             todo!();
