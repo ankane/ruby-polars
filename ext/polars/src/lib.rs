@@ -792,6 +792,10 @@ fn init(ruby: &Ruby) -> RbResult<()> {
         function!(functions::misc::dtype_str_repr, 1),
     )?;
     class.define_singleton_method(
+        "register_plugin_function",
+        function!(functions::misc::register_plugin_function, 10),
+    )?;
+    class.define_singleton_method(
         "get_index_type",
         function!(functions::meta::get_index_type, 0),
     )?;

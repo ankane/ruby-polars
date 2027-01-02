@@ -411,7 +411,7 @@ checksum = "0b023947811758c97c59bf9d1c188fd619ad4718dcaa767947df1cadb14f39f4"
 dependencies = [
  "glob",
  "libc",
- "libloading",
+ "libloading 0.8.7",
 ]
 
 [[package]]
@@ -1383,6 +1383,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "libloading"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a1832accd5a4ca2795ace4d05d15c4039be15b62d3b950eff99746a990e3cc10"
+dependencies = [
+ "cfg-if",
+ "windows-link 0.2.1",
+]
+
+[[package]]
 name = "libm"
 version = "0.2.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1983,6 +1993,7 @@ dependencies = [
  "bitflags",
  "chrono-tz",
  "hashbrown 0.17.1",
+ "libloading 0.9.1",
  "num-traits",
  "polars-arrow",
  "polars-buffer",
@@ -2000,6 +2011,16 @@ dependencies = [
  "recursive",
  "regex",
  "version_check",
+]
+
+[[package]]
+name = "polars-ffi"
+version = "0.55.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "12b0201688b03f1647685c504c43784daeed5b2d42c6312e7b79fc13686f32c8"
+dependencies = [
+ "polars-arrow",
+ "polars-core",
 ]
 
 [[package]]
@@ -2252,6 +2273,7 @@ dependencies = [
  "hashbrown 0.17.1",
  "hex",
  "indexmap",
+ "libloading 0.9.1",
  "memmap2",
  "num-traits",
  "percent-encoding",
@@ -2261,6 +2283,7 @@ dependencies = [
  "polars-config",
  "polars-core",
  "polars-error",
+ "polars-ffi",
  "polars-io",
  "polars-json",
  "polars-ops",
