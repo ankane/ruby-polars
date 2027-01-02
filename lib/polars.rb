@@ -81,6 +81,7 @@ require_relative "polars/list_expr"
 require_relative "polars/list_name_space"
 require_relative "polars/meta_expr"
 require_relative "polars/name_expr"
+require_relative "polars/plugins"
 require_relative "polars/query_opt_flags"
 require_relative "polars/rolling_group_by"
 require_relative "polars/scan_cast_options"
@@ -117,6 +118,7 @@ module Polars
   extend Convert
   extend Functions
   extend IO
+  extend Plugins
 
   # @private
   F = self
