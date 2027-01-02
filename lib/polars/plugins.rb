@@ -58,7 +58,50 @@ module Polars
       pass_name_to_apply: false,
       use_abs_path: false
     )
+      rbexprs = Utils.parse_into_list_of_expressions(args)
+      serialized_kwargs = _serialize_kwargs(kwargs)
+      plugin_path = _resolve_plugin_path(plugin_path, use_abs_path: use_abs_path)
+
+      Utils.wrap_expr(
+        Plr.register_plugin_function(
+          plugin_path.to_s,
+          function_name,
+          rbexprs,
+          serialized_kwargs,
+          is_elementwise,
+          input_wildcard_expansion,
+          returns_scalar,
+          cast_to_supertype,
+          pass_name_to_apply,
+          changes_length
+        )
+      )
+    end
+
+    private
+
+    def _serialize_kwargs(kwargs)
+      if !kwargs || kwargs.empty?
+        return "".b
+      end
+
       raise Todo
+    end
+
+    def _resolve_plugin_path(path, use_abs_path: false)
+      if File.file?(path)
+        return _resolve_file_path(path, use_abs_path: use_abs_path)
+      end
+
+      raise Todo
+    end
+
+    def _resolve_file_path(path, use_abs_path: false)
+      if use_abs_path
+        File.expand_path(path)
+      else
+        raise Todo
+      end
     end
   end
 end
