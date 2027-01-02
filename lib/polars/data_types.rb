@@ -575,7 +575,11 @@ module Polars
     end
 
     def self.ext_from_params(name, storage, metadata)
-      new(name, storage, metadata)
+      slf = allocate
+      slf.instance_variable_set(:@name, name)
+      slf.instance_variable_set(:@storage, storage)
+      slf.instance_variable_set(:@metadata, metadata)
+      slf
     end
 
     def ext_name
