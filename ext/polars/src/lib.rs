@@ -7,6 +7,7 @@ mod dataframe;
 mod error;
 mod exceptions;
 mod expr;
+mod extension;
 mod file;
 mod functions;
 mod interop;
@@ -866,6 +867,14 @@ fn init(ruby: &Ruby) -> RbResult<()> {
     class.define_singleton_method(
         "init_polars_schema_from_arrow_c_schema",
         function!(interop::arrow::init_polars_schema_from_arrow_c_schema, 2),
+    )?;
+    class.define_singleton_method(
+        "_register_extension_type",
+        function!(extension::_register_extension_type, 2),
+    )?;
+    class.define_singleton_method(
+        "_unregister_extension_type",
+        function!(extension::_unregister_extension_type, 1),
     )?;
 
     let class = module.define_class("RbLazyFrame", ruby.class_object())?;

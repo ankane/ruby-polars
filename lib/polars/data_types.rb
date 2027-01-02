@@ -565,4 +565,33 @@ module Polars
       @fields.to_h { |f| [f.name, f.dtype] }
     end
   end
+
+  # Base class for extension data types.
+  class BaseExtension < DataType
+    def initialize(name, storage, metadata)
+      @name = name
+      @storage = storage
+      @metadata = metadata
+    end
+
+    def self.ext_from_params(name, storage, metadata)
+      new(name, storage, metadata)
+    end
+
+    def ext_name
+      @name
+    end
+
+    def ext_storage
+      @storage
+    end
+
+    def ext_metadata
+      @metadata
+    end
+  end
+
+  # Generic extension data type.
+  class Extension < BaseExtension
+  end
 end
