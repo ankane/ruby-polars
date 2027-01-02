@@ -284,6 +284,17 @@ class TypesTest < Minitest::Test
     assert_bigdecimal "1e2", "100", 0
   end
 
+  def test_extension
+    Polars.register_extension_type("test", Polars::Extension)
+    begin
+      extension = Polars::Extension.new("test", Polars::Int64, "metadata")
+      s = Polars::Series.new([1, 2, 3], dtype: extension)
+      assert_series [1, 2, 3], s, dtype: extension
+    ensure
+      Polars.unregister_extension_type("test")
+    end
+  end
+
   def assert_bigdecimal(v, exp, scale)
     require "bigdecimal"
 

@@ -589,6 +589,15 @@ module Polars
     def ext_metadata
       @metadata
     end
+
+    def _string_repr
+      s = ext_name.downcase
+      if s.length <= 12
+        s
+      else
+        s[...10] + ".."
+      end
+    end
   end
 
   # Generic extension data type.

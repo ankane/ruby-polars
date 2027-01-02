@@ -9,8 +9,8 @@ use std::hash::{Hash, Hasher};
 
 pub use categorical::RbCategories;
 use magnus::{
-    IntoValue, Module, RArray, RHash, Ruby, Symbol, TryConvert, Value, prelude::*, r_hash::ForEach,
-    try_convert::TryConvertOwned, value::Opaque,
+    IntoValue, Module, RArray, RClass, RHash, RString, Ruby, Symbol, TryConvert, Value, prelude::*,
+    r_hash::ForEach, try_convert::TryConvertOwned, value::Opaque,
 };
 use polars::chunked_array::object::PolarsObjectSafe;
 use polars::chunked_array::ops::{FillNullLimit, FillNullStrategy};
@@ -24,6 +24,7 @@ use polars::prelude::*;
 use polars::series::ops::NullBehavior;
 use polars_buffer::Buffer;
 use polars_compute::decimal::dec128_verify_prec_scale;
+use polars_core::datatypes::extension::get_extension_type_or_generic;
 use polars_core::schema::iceberg::IcebergSchema;
 use polars_core::utils::arrow::array::Array;
 use polars_core::utils::materialize_dyn_int;
@@ -34,7 +35,7 @@ use polars_utils::total_ord::{TotalEq, TotalHash};
 
 use crate::file::{RubyScanSourceInput, get_ruby_scan_source_input};
 use crate::object::OBJECT_NAME;
-use crate::rb_modules::pl_series;
+use crate::rb_modules::{pl_series, polars};
 use crate::ruby::gvl::GvlExt;
 use crate::ruby::utils::TryIntoValue;
 use crate::series::import_schema_rbcapsule;
@@ -276,8 +277,26 @@ impl TryIntoValue for Wrap<DataType> {
                 let class = pl.const_get::<_, Value>("Null")?;
                 class.funcall("new", ())
             }
-            DataType::Extension(_typ, _storage) => {
-                todo!();
+            DataType::Extension(typ, storage) => {
+                let rb_storage = Wrap((*storage).clone()).try_into_value_with(ruby)?;
+                let rb_typ: Value = pl.funcall("get_extension_type", (typ.name().to_string(),))?;
+                let class = if rb_typ.is_nil()
+                    || RString::from_value(rb_typ)
+                        .map(|s| unsafe { s.as_str() }.unwrap() == "storage")
+                        == Some(true)
+                {
+                    pl.const_get("Extension")?
+                } else {
+                    rb_typ
+                };
+                class.funcall(
+                    "ext_from_params",
+                    (
+                        typ.name().to_string(),
+                        rb_storage,
+                        typ.serialize_metadata().map(|s| s.to_string()),
+                    ),
+                )
             }
             DataType::Unknown(UnknownKind::Int(v)) => {
                 Wrap(materialize_dyn_int(v).dtype()).try_into_value_with(ruby)
@@ -450,6 +469,16 @@ impl TryConvert for Wrap<DataType> {
                 "Polars::Object" => DataType::Object(OBJECT_NAME),
                 "Polars::Unknown" => DataType::Unknown(Default::default()),
                 dt => {
+                    let base_ext: RClass = polars(&ruby).const_get("BaseExtension")?;
+                    if ob.is_kind_of(base_ext) {
+                        let name: String = ob.funcall("ext_name", ())?;
+                        let metadata: Option<String> = ob.funcall("ext_metadata", ())?;
+                        let storage: Wrap<DataType> = ob.funcall("ext_storage", ())?;
+                        let ext_typ =
+                            get_extension_type_or_generic(&name, &storage.0, metadata.as_deref());
+                        return Ok(Wrap(DataType::Extension(ext_typ, Box::new(storage.0))));
+                    }
+
                     return Err(RbTypeError::new_err(format!(
                         "'{dt}' is not a Polars data type",
                     )));
