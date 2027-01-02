@@ -1,4 +1,4 @@
-use magnus::RArray;
+use magnus::{RArray, RString};
 use polars_plan::prelude::*;
 
 use crate::conversion::Wrap;
@@ -15,7 +15,7 @@ pub fn register_plugin_function(
     plugin_path: String,
     function_name: String,
     args: RArray,
-    kwargs: Vec<u8>,
+    kwargs: RString,
     is_elementwise: bool,
     input_wildcard_expansion: bool,
     returns_scalar: bool,
@@ -23,6 +23,7 @@ pub fn register_plugin_function(
     pass_name_to_apply: bool,
     changes_length: bool,
 ) -> RbResult<RbExpr> {
+    let kwargs = unsafe { kwargs.as_slice() }.to_vec();
     let cast_to_supertypes = if cast_to_supertype {
         Some(CastingRules::cast_to_supertypes())
     } else {
