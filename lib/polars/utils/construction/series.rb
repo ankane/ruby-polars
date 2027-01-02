@@ -3,6 +3,14 @@ module Polars
     def self.sequence_to_rbseries(name, values, dtype: nil, strict: true, nan_to_null: false)
       ruby_dtype = nil
 
+      if dtype.is_a?(BaseExtension)
+        storage = dtype.ext_storage
+        pys = sequence_to_rbseries(
+          name, values, dtype: storage, strict: strict, nan_to_null: nan_to_null
+        )
+        return pys.ext_to(dtype)
+      end
+
       if values.is_a?(Range)
         if values.begin.is_a?(::String)
           values = values.to_a

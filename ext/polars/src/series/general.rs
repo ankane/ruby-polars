@@ -4,7 +4,7 @@ use polars_core::chunked_array::cast::CastOptions;
 use polars_core::utils::flatten::flatten_series;
 
 use crate::prelude::*;
-use crate::ruby::exceptions::{RbIndexError, RbRuntimeError, RbValueError};
+use crate::ruby::exceptions::{RbIndexError, RbRuntimeError, RbTypeError, RbValueError};
 use crate::ruby::plan_callback::PlanCallbackExt;
 use crate::ruby::ruby_function::RubyObject;
 use crate::ruby::utils::TryIntoValue;
@@ -479,6 +479,30 @@ impl RbSeries {
         .map(Into::into)
         .map_err(RbPolarsErr::from)
         .map_err(RbErr::from)
+    }
+
+    pub fn ext_to(&self, dtype: Wrap<DataType>) -> RbResult<Self> {
+        let DataType::Extension(typ, storage) = &dtype.0 else {
+            return Err(RbTypeError::new_err(
+                "ext.to(dtype) can only be used with Extension dtypes",
+            ));
+        };
+
+        let s = self.series.read();
+
+        if storage.as_ref() != s.dtype() {
+            return Err(RbErr::from(RbPolarsErr::from(polars_err!(SchemaMismatch:
+                "storage type mismatch in ext.to(): expected {}, got {}",
+                storage,
+                s.dtype()
+            ))));
+        }
+
+        Ok(s.clone().into_extension(typ.clone()).into())
+    }
+
+    pub fn ext_storage(&self) -> Self {
+        self.series.read().to_storage().clone().into()
     }
 }
 
